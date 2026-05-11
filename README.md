@@ -115,7 +115,7 @@ A log file `airpods_fix.log` is created in the same folder as the script. It rec
 
 Tested on:
 - Windows 11 with Intel Wireless Bluetooth (AX211)
-- AirPods Pro (1st and 2nd generation)
+- AirPods Pro (3rd generation)
 
 Should also work with:
 - AirPods (all generations)
