@@ -1,0 +1,30 @@
+# systemd-Unit für den Dauerbetrieb unter Linux.
+#
+# Installation:
+#   1. Pfade unten anpassen (WorkingDirectory, ExecStart, User).
+#   2. sudo cp lbv-monitor.service /etc/systemd/system/lbv-monitor.service
+#   3. sudo systemctl daemon-reload
+#   4. sudo systemctl enable --now lbv-monitor.service
+#
+# Logs ansehen:      journalctl -u lbv-monitor.service -f
+# Neu starten:        sudo systemctl restart lbv-monitor.service
+# Stoppen:            sudo systemctl stop lbv-monitor.service
+
+[Unit]
+Description=LBV Hamburg Termin-Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lbvmonitor
+WorkingDirectory=/opt/lbv-termine-monitor
+ExecStart=/opt/lbv-termine-monitor/.venv/bin/python /opt/lbv-termine-monitor/main.py
+Restart=always
+RestartSec=30
+# Verhindert unbegrenztes Neustart-Loopen bei dauerhaft fehlerhafter Config.
+StartLimitIntervalSec=600
+StartLimitBurst=10
+
+[Install]
+WantedBy=multi-user.target

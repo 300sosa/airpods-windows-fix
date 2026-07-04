@@ -127,6 +127,10 @@ Should also work with:
 
 If the fix works for you on a different configuration, feel free to open a PR adding your setup to the compatibility list. If it doesn't work, open an issue and attach the output of `python airpods_fix.py --diagnose`.
 
+## Other projects in this repository
+
+- [`lbv-termine-monitor/`](lbv-termine-monitor/) — an unrelated Python tool that monitors the LBV Hamburg appointment booking site and sends a Telegram alert when a slot opens up. See its own [README](lbv-termine-monitor/README.md) for details.
+
 ## License
 
 MIT

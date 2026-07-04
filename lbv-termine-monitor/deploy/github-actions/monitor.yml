@@ -1,0 +1,64 @@
+# Vorlage für den Betrieb über GitHub Actions.
+#
+# WICHTIG: Dies ist eine Vorlage/Beispiel. Damit sie tatsächlich ausgeführt
+# wird, muss die Datei nach ".github/workflows/lbv-monitor.yml" in DEINEM
+# eigenen Repository kopiert werden (GitHub führt nur Workflows aus, die
+# genau an diesem Pfad liegen).
+#
+# Hinweise:
+# - GitHub Actions garantiert bei "schedule" KEINE exakte Pünktlichkeit;
+#   bei hoher Auslastung von GitHub kann sich der Start um mehrere Minuten
+#   verzögern. Für eine garantierte 5-Minuten-Taktung ist ein eigener
+#   Server (Cron/systemd/Docker, siehe README) zuverlässiger.
+# - Secrets (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID) werden NICHT in der
+#   .env-Datei im Repo gespeichert, sondern als GitHub Actions Secrets
+#   angelegt (Settings -> Secrets and variables -> Actions) und hier per
+#   env-Variablen injiziert.
+# - Der Zustand (data/last_seen.json) wird zwischen Läufen über
+#   actions/cache zwischengespeichert, da jeder Workflow-Lauf auf einem
+#   frischen, temporären Runner startet.
+
+name: LBV Termin-Monitor
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Zustand aus Cache wiederherstellen
+        uses: actions/cache@v4
+        with:
+          path: lbv-termine-monitor/data
+          key: lbv-monitor-state-${{ github.run_id }}
+          restore-keys: |
+            lbv-monitor-state-
+
+      - name: Abhängigkeiten installieren
+        working-directory: lbv-termine-monitor
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Prüfung ausführen
+        working-directory: lbv-termine-monitor
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LBV_SERVICE_NAME: ${{ vars.LBV_SERVICE_NAME }}
+          LBV_KATEGORIE_ID: ${{ vars.LBV_KATEGORIE_ID }}
+          LBV_DIENSTLEISTUNG_ID: ${{ vars.LBV_DIENSTLEISTUNG_ID }}
+          LBV_STANDORT_ID: ${{ vars.LBV_STANDORT_ID }}
+          HEADLESS: "true"
+        run: python main.py --once

@@ -1,0 +1,20 @@
+# Aufruf (aus dem Projekt-Wurzelverzeichnis "lbv-termine-monitor/"):
+#   docker compose -f deploy/docker/docker-compose.yml up -d --build
+#
+# Voraussetzung: eine ausgefüllte .env-Datei im Projekt-Wurzelverzeichnis.
+
+services:
+  lbv-monitor:
+    build:
+      context: ../../
+      dockerfile: deploy/docker/Dockerfile
+    container_name: lbv-termine-monitor
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    volumes:
+      - ../../data:/app/data
+      - ../../logs:/app/logs
+    # Playwright/Chromium benötigt etwas mehr Shared Memory als der
+    # Docker-Standard (64MB), sonst kann der Browser abstürzen.
+    shm_size: "1gb"
